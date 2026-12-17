@@ -49,4 +49,8 @@ async function login(req, res, next) {
   }
 }
 
-module.exports = { register, login, registerSchema, loginSchema };
+function me(req, res) {
+  res.json({ user: toPublic(req.user) });
+}
+
+module.exports = { register, login, me, registerSchema, loginSchema };
