@@ -11,7 +11,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to="/services" replace />;
+  if (user) return <Navigate to="/dashboard" replace />;
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -22,7 +22,7 @@ export default function Login() {
     try {
       if (mode === "login") await login(form.email, form.password);
       else await register(form.name, form.email, form.password);
-      navigate("/services");
+      navigate("/dashboard");
     } catch (err) {
       setError(errorMessage(err));
     } finally {

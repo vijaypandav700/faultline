@@ -11,6 +11,7 @@ app.get("/api/ping", (req, res) => res.json({ ok: true }));
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/services", require("./routes/serviceRoutes"));
 app.use("/api/incidents", require("./routes/incidentRoutes"));
+app.use("/api/stats", require("./routes/statsRoutes"));
 
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 app.use(errorHandler);

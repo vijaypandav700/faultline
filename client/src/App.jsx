@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Services from "./pages/Services";
 import Incidents from "./pages/Incidents";
 import IncidentDetail from "./pages/IncidentDetail";
+import Dashboard from "./pages/Dashboard";
 
 export default function App() {
   return (
@@ -37,7 +38,15 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="*" element={<Navigate to="/services" replace />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />{" "}
         </Routes>
       </main>
     </>

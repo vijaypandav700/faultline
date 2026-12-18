@@ -15,10 +15,11 @@ export default function Navbar() {
       <div>
         <strong>FaultLine</strong>
         {user && (
-          <Link to="/services" style={{ marginLeft: 24 }}>
-            Services
+          <Link to="/dashboard" style={{ marginLeft: 24 }}>
+            Dashboard
           </Link>
         )}
+        {user && <Link to="/services">Services</Link>}
         {user && (
           <Link to="/incidents" style={{ marginLeft: 0 }}>
             Incidents
