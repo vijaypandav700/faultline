@@ -1,5 +1,6 @@
 const Service = require("../models/Service");
 const { checkHealthUrl } = require("../utils/urlSafety");
+const Incident = require("../models/Incident");
 
 const INTERVAL_MS = Number(process.env.MONITOR_INTERVAL_MS) || 30000;
 const TIMEOUT_MS = 5000;
@@ -31,11 +32,69 @@ async function probe(url) {
   }
 }
 
+async function openIncident(service, failureType, now) {
+  try {
+    await Incident.create({
+      service: service._id,
+      title: `${service.name} is down`,
+      severity: "high",
+      source: "auto",
+      failureType,
+      firstFailedAt: service.firstFailedAt || now,
+      timeline: [
+        {
+          action: "auto_opened",
+          user: null,
+          note: `Health check failed ${FAILURE_LIMIT} times in a row (${failureType})`,
+        },
+      ],
+    });
+    console.log(`[monitor] ${service.name}: incident opened`);
+  } catch (err) {
+    if (err.code === 11000) {
+      // an unresolved incident already exists (manual or earlier): add a note, no duplicate
+      await Incident.updateOne(
+        { service: service._id, active: true },
+        {
+          $push: {
+            timeline: {
+              action: "monitor",
+              user: null,
+              note: `Monitor: health check failing (${failureType})`,
+              time: now,
+            },
+          },
+        },
+      );
+      console.log(
+        `[monitor] ${service.name}: incident already active, note added`,
+      );
+      return;
+    }
+    throw err;
+  }
+}
+
 async function checkOne(service) {
   const result = await probe(service.healthUrl);
   const now = new Date();
 
   if (result.ok) {
+    if (service.status === "down") {
+      await Incident.updateOne(
+        { service: service._id, active: true },
+        {
+          $push: {
+            timeline: {
+              action: "recovered",
+              user: null,
+              note: "Health check is passing again. A person must still resolve this incident.",
+              time: now,
+            },
+          },
+        },
+      );
+    }
     await Service.updateOne(
       { _id: service._id },
       {
@@ -58,7 +117,11 @@ async function checkOne(service) {
   console.log(
     `[monitor] ${service.name}: FAIL ${result.failureType} (${failureCount}/${FAILURE_LIMIT})`,
   );
-  // C21: open incident here when failureCount reaches FAILURE_LIMIT
+
+  // only on the exact third failure, so later failures never try again
+  if (failureCount === FAILURE_LIMIT) {
+    await openIncident(service, result.failureType, now);
+  }
 }
 
 async function runChecks() {
