@@ -104,11 +104,26 @@ export default function IncidentDetail() {
                 <li key={d._id}>
                   <strong>{d.commitSha}</strong>
                   {idx === 0 ? " (closest to failure)" : ""}
+                  {incident.causeDeployment === d._id && (
+                    <span className="badge high"> marked cause</span>
+                  )}
                   <div>{d.message || "No message"}</div>
                   <small className="muted">
                     {new Date(d.deployedAt).toLocaleString()}
                     {d.deployedBy?.name ? ` by ${d.deployedBy.name}` : ""}
                   </small>
+                  {!resolved &&
+                    canUpdate &&
+                    incident.causeDeployment !== d._id && (
+                      <div>
+                        <button
+                          disabled={busy}
+                          onClick={() => patch({ causeDeployment: d._id })}
+                        >
+                          Mark as cause
+                        </button>
+                      </div>
+                    )}
                 </li>
               ))}
             </ul>

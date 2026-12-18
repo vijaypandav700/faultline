@@ -2,6 +2,7 @@ const { z } = require("zod");
 const Incident = require("../models/Incident");
 const Service = require("../models/Service");
 const User = require("../models/User");
+const Deployment = require("../models/Deployment");
 
 const objectId = z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid id");
 
@@ -28,6 +29,7 @@ const updateSchema = z
   .object({
     status: z.enum(["open", "investigating", "resolved"]).optional(),
     assignee: objectId.optional(),
+    causeDeployment: objectId.optional(),
     fixNote: z
       .string()
       .trim()
@@ -142,7 +144,7 @@ async function updateIncident(req, res, next) {
         .json({ message: "Resolved incidents cannot be changed" });
     }
 
-    const { status, assignee, fixNote } = req.body;
+    const { status, assignee, fixNote, causeDeployment } = req.body;
     const userId = String(req.user._id);
     const isAdmin = req.user.role === "admin";
     const isAssignee =
@@ -170,6 +172,26 @@ async function updateIncident(req, res, next) {
           action: "assigned",
           user: req.user._id,
           note: `Assigned to ${target.name}`,
+        });
+      }
+    }
+
+    if (causeDeployment) {
+      const isSuspect = incident.suspects.some(
+        (s) => String(s) === causeDeployment,
+      );
+      if (!isSuspect) {
+        return res
+          .status(400)
+          .json({ message: "Cause must be one of the suspect deployments" });
+      }
+      if (String(incident.causeDeployment) !== causeDeployment) {
+        const dep = await Deployment.findById(causeDeployment);
+        incident.causeDeployment = causeDeployment;
+        incident.timeline.push({
+          action: "cause_marked",
+          user: req.user._id,
+          note: `Marked ${dep?.commitSha || causeDeployment} as the likely cause`,
         });
       }
     }
