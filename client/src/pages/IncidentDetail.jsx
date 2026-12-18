@@ -89,6 +89,33 @@ export default function IncidentDetail() {
         )}
       </div>
 
+      {incident.source === "auto" && (
+        <div className="card">
+          <h3>Suspect deployments</h3>
+          <p className="muted">
+            Deployed in the 60 minutes before the first failed check. These are
+            suspects, not proven causes.
+          </p>
+          {incident.suspects.length === 0 ? (
+            <p>No recent deployment found.</p>
+          ) : (
+            <ul className="timeline">
+              {incident.suspects.map((d, idx) => (
+                <li key={d._id}>
+                  <strong>{d.commitSha}</strong>
+                  {idx === 0 ? " (closest to failure)" : ""}
+                  <div>{d.message || "No message"}</div>
+                  <small className="muted">
+                    {new Date(d.deployedAt).toLocaleString()}
+                    {d.deployedBy?.name ? ` by ${d.deployedBy.name}` : ""}
+                  </small>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
       {actionError && (
         <div className="error" style={{ marginBottom: 16 }}>
           {actionError}

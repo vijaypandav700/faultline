@@ -117,7 +117,12 @@ async function getIncident(req, res, next) {
     const incident = await Incident.findById(req.params.id)
       .populate("service", "name healthUrl repo status")
       .populate("assignee", "name email")
-      .populate("timeline.user", "name");
+      .populate("timeline.user", "name")
+      .populate({
+        path: "suspects",
+        select: "commitSha message deployedAt deployedBy",
+        populate: { path: "deployedBy", select: "name" },
+      });
     if (!incident)
       return res.status(404).json({ message: "Incident not found" });
     res.json({ incident });
