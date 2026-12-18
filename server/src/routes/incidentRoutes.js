@@ -5,7 +5,9 @@ const {
   createIncident,
   listIncidents,
   getIncident,
+  updateIncident,
   createSchema,
+  updateSchema,
 } = require("../controllers/incidentController");
 
 router.use(authenticate);
@@ -13,5 +15,6 @@ router.use(authenticate);
 router.get("/", listIncidents);
 router.post("/", validate(createSchema), createIncident);
 router.get("/:id", getIncident);
+router.patch("/:id", validate(updateSchema), updateIncident);
 
 module.exports = router;

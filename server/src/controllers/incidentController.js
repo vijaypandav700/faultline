@@ -1,6 +1,7 @@
 const { z } = require("zod");
 const Incident = require("../models/Incident");
 const Service = require("../models/Service");
+const User = require("../models/User");
 
 const objectId = z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid id");
 
@@ -22,6 +23,25 @@ const listQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
+
+const updateSchema = z
+  .object({
+    status: z.enum(["open", "investigating", "resolved"]).optional(),
+    assignee: objectId.optional(),
+    fixNote: z
+      .string()
+      .trim()
+      .min(3, "Fix note must be at least 3 characters")
+      .max(1000)
+      .optional(),
+  })
+  .refine((obj) => Object.keys(obj).length > 0, "Provide at least one field");
+
+const TRANSITIONS = {
+  open: ["investigating"],
+  investigating: ["resolved"],
+  resolved: [],
+};
 
 async function createIncident(req, res, next) {
   try {
@@ -98,4 +118,104 @@ async function getIncident(req, res, next) {
   }
 }
 
-module.exports = { createIncident, listIncidents, getIncident, createSchema };
+async function updateIncident(req, res, next) {
+  try {
+    const incident = await Incident.findById(req.params.id);
+    if (!incident)
+      return res.status(404).json({ message: "Incident not found" });
+    if (incident.status === "resolved") {
+      return res
+        .status(400)
+        .json({ message: "Resolved incidents cannot be changed" });
+    }
+
+    const { status, assignee, fixNote } = req.body;
+    const userId = String(req.user._id);
+    const isAdmin = req.user.role === "admin";
+    const isAssignee =
+      !!incident.assignee && String(incident.assignee) === userId;
+    const isClaiming = !incident.assignee && assignee === userId;
+
+    if (!isAdmin && !isAssignee && !isClaiming) {
+      return res.status(403).json({
+        message: "Only the assignee or an admin can update this incident",
+      });
+    }
+
+    if (assignee) {
+      if (!isAdmin && assignee !== userId) {
+        return res
+          .status(403)
+          .json({ message: "Developers can only assign themselves" });
+      }
+      const target = await User.findById(assignee);
+      if (!target)
+        return res.status(404).json({ message: "Assignee not found" });
+      if (String(incident.assignee) !== String(target._id)) {
+        incident.assignee = target._id;
+        incident.timeline.push({
+          action: "assigned",
+          user: req.user._id,
+          note: `Assigned to ${target.name}`,
+        });
+      }
+    }
+
+    if (status) {
+      if (!TRANSITIONS[incident.status].includes(status)) {
+        return res.status(400).json({
+          message: `Cannot change status from ${incident.status} to ${status}`,
+        });
+      }
+      if (status === "investigating" && !incident.assignee) {
+        return res
+          .status(400)
+          .json({ message: "Assign the incident before investigating" });
+      }
+      if (status === "resolved") {
+        const note = fixNote || incident.fixNote;
+        if (!note) {
+          return res
+            .status(400)
+            .json({ message: "A fix note is required to resolve" });
+        }
+        incident.fixNote = note;
+        incident.resolvedAt = new Date();
+      }
+      incident.timeline.push({
+        action: status === "resolved" ? "resolved" : "status_changed",
+        user: req.user._id,
+        note:
+          status === "resolved"
+            ? incident.fixNote
+            : `Status changed from ${incident.status} to ${status}`,
+      });
+      incident.status = status;
+    } else if (fixNote) {
+      incident.fixNote = fixNote;
+      incident.timeline.push({
+        action: "fix_note",
+        user: req.user._id,
+        note: fixNote,
+      });
+    }
+
+    await incident.save();
+    await incident.populate([
+      { path: "service", select: "name" },
+      { path: "assignee", select: "name email" },
+    ]);
+    res.json({ incident });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = {
+  createIncident,
+  listIncidents,
+  getIncident,
+  updateIncident,
+  createSchema,
+  updateSchema,
+};
