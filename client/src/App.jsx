@@ -3,6 +3,8 @@ import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Login";
 import Services from "./pages/Services";
+import Incidents from "./pages/Incidents";
+import IncidentDetail from "./pages/IncidentDetail";
 
 export default function App() {
   return (
@@ -16,6 +18,22 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Services />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/incidents"
+            element={
+              <ProtectedRoute>
+                <Incidents />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/incidents/:id"
+            element={
+              <ProtectedRoute>
+                <IncidentDetail />
               </ProtectedRoute>
             }
           />

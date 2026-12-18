@@ -19,6 +19,11 @@ export default function Navbar() {
             Services
           </Link>
         )}
+        {user && (
+          <Link to="/incidents" style={{ marginLeft: 0 }}>
+            Incidents
+          </Link>
+        )}
       </div>
       {user && (
         <div>

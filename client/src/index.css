@@ -96,3 +96,50 @@ td {
 .badge.unknown {
   background: #6b7280;
 }
+.badge.open {
+  background: #d97706;
+}
+.badge.investigating {
+  background: #2563eb;
+}
+.badge.resolved {
+  background: #16a34a;
+}
+.badge.low {
+  background: #6b7280;
+}
+.badge.medium {
+  background: #d97706;
+}
+.badge.high {
+  background: #ea580c;
+}
+.badge.critical {
+  background: #dc2626;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.timeline li {
+  border-left: 3px solid #2563eb;
+  padding: 4px 12px;
+  margin-bottom: 10px;
+}
+select,
+textarea {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+}
+textarea {
+  width: 100%;
+}
