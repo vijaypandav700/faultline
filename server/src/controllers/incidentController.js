@@ -43,6 +43,14 @@ const TRANSITIONS = {
   resolved: [],
 };
 
+const noteSchema = z.object({
+  note: z
+    .string()
+    .trim()
+    .min(1, "Note is required")
+    .max(500, "Note is too long"),
+});
+
 async function createIncident(req, res, next) {
   try {
     const { service, title, severity } = req.body;
@@ -211,11 +219,36 @@ async function updateIncident(req, res, next) {
   }
 }
 
+async function addNote(req, res, next) {
+  try {
+    const incident = await Incident.findById(req.params.id);
+    if (!incident)
+      return res.status(404).json({ message: "Incident not found" });
+    if (incident.status === "resolved") {
+      return res
+        .status(400)
+        .json({ message: "Cannot add notes to a resolved incident" });
+    }
+    incident.timeline.push({
+      action: "note",
+      user: req.user._id,
+      note: req.body.note,
+    });
+    await incident.save();
+    await incident.populate("timeline.user", "name");
+    res.status(201).json({ incident });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   createIncident,
   listIncidents,
   getIncident,
   updateIncident,
+  addNote,
   createSchema,
   updateSchema,
+  noteSchema,
 };
