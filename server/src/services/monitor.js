@@ -1,6 +1,7 @@
 const Service = require("../models/Service");
 const { checkHealthUrl } = require("../utils/urlSafety");
 const Incident = require("../models/Incident");
+const { findSuspects } = require("./suspects");
 
 const INTERVAL_MS = Number(process.env.MONITOR_INTERVAL_MS) || 30000;
 const TIMEOUT_MS = 5000;
@@ -33,6 +34,8 @@ async function probe(url) {
 }
 
 async function openIncident(service, failureType, now) {
+  const firstFailedAt = service.firstFailedAt || now;
+  const suspects = await findSuspects(service._id, firstFailedAt);
   try {
     await Incident.create({
       service: service._id,
@@ -40,7 +43,8 @@ async function openIncident(service, failureType, now) {
       severity: "high",
       source: "auto",
       failureType,
-      firstFailedAt: service.firstFailedAt || now,
+      firstFailedAt,
+      suspects: suspects.map((d) => d._id),
       timeline: [
         {
           action: "auto_opened",
