@@ -2,6 +2,10 @@ const router = require("express").Router();
 const validate = require("../middleware/validate");
 const { authenticate, requireRole } = require("../middleware/auth");
 const {
+  recordDeployment,
+  listDeployments,
+} = require("../controllers/deploymentController");
+const {
   listServices,
   createService,
   updateService,
@@ -21,5 +25,7 @@ router.patch(
   updateService,
 );
 router.delete("/:id", requireRole("admin"), deleteService);
+router.post("/:id/deployments", authenticate, recordDeployment);
+router.get("/:id/deployments", authenticate, listDeployments);
 
 module.exports = router;
