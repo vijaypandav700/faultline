@@ -22,6 +22,20 @@ async function seed() {
     console.log("Admin created:", email);
   }
 
+  const devEmail = process.env.SEED_DEV_EMAIL || "dev@faultline.dev";
+  const devPassword = process.env.SEED_DEV_PASSWORD || "Developer@123";
+  if (!(await User.findOne({ email: devEmail }))) {
+    await User.create({
+      name: "Demo Developer",
+      email: devEmail,
+      passwordHash: await bcrypt.hash(devPassword, 10),
+      role: "developer",
+    });
+    console.log("Developer created:", devEmail);
+  } else {
+    console.log("Developer already exists:", devEmail);
+  }
+
   await mongoose.disconnect();
 }
 
