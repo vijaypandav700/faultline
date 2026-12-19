@@ -136,7 +136,7 @@ MongoDB must be running. Tests use a separate database, `faultline_test`, on the
 ![Incident with suspects](docs/screenshots/incident-suspects.png)
 ![Dashboard with a down service](docs/screenshots/dashboard-down.png)
 
-Demo video: <add link here>
+Demo video: https://drive.google.com/file/d/1zAjBrkGjpDYkUsJKOIEmz4DjVTm_Q5Bm/view?usp=drive_link
 
 ## AI development experience: Code0
 
