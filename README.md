@@ -148,7 +148,7 @@ I used the Code0 VS Code extension for five tasks. For each, I tested the code f
 4. **Error handling refactor:** curl tests showed that a numeric and a 500-character commit SHA were accepted. I fixed it with a zod schema and middleware, added error-handler branches, and took one suggestion (a model `maxlength`).
 5. **Writing tests:** asked which monitor cases were untested. I added tests for recovery, a manual incident already open, and failure types. While running the suite, all tests failed with a driver error that only happened inside Jest. I confirmed plain Node connected fine, then fixed it by downgrading Mongoose 9 to 8.
 
-<Add one honest line here about whether the Frigga account and the graph, plans and tasks features worked for you.>
+Tasks 1 to 5 used Code0's Chat with a free OpenRouter model. As an extra, I shared this repository from the Code0 panel and opened its Functions and Graph views. They matched the code for the route, controller and client page flow, but they were not fully accurate, for example in how `app.js` was drawn, and some features were unnamed. I did not use the Tasks view.
 
 ## Known limitations
 
