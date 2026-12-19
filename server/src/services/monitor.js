@@ -136,7 +136,15 @@ async function runChecks() {
   running = true;
   try {
     const services = await Service.find();
-    await Promise.allSettled(services.map(checkOne));
+    const results = await Promise.allSettled(services.map(checkOne));
+    results.forEach((r, i) => {
+      if (r.status === "rejected") {
+        console.error(
+          `[monitor] ${services[i].name} check failed:`,
+          r.reason?.message,
+        );
+      }
+    });
   } catch (err) {
     console.error("[monitor] run failed:", err.message);
   } finally {
