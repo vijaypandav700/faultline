@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { maxLength } = require("zod");
 
 const deploymentSchema = new mongoose.Schema(
   {
@@ -7,7 +8,7 @@ const deploymentSchema = new mongoose.Schema(
       ref: "Service",
       required: true,
     },
-    commitSha: { type: String, required: true, trim: true },
+    commitSha: { type: String, required: true, trim: true, maxLength: 64 },
     message: { type: String, default: "", trim: true },
     deployedBy: {
       type: mongoose.Schema.Types.ObjectId,

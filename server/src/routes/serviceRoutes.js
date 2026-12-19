@@ -4,6 +4,7 @@ const { authenticate, requireRole } = require("../middleware/auth");
 const {
   recordDeployment,
   listDeployments,
+  createSchema: deploymentSchema,
 } = require("../controllers/deploymentController");
 const {
   listServices,
@@ -25,7 +26,12 @@ router.patch(
   updateService,
 );
 router.delete("/:id", requireRole("admin"), deleteService);
-router.post("/:id/deployments", authenticate, recordDeployment);
+router.post(
+  "/:id/deployments",
+  authenticate,
+  validate(deploymentSchema),
+  recordDeployment,
+);
 router.get("/:id/deployments", authenticate, listDeployments);
 
 module.exports = router;

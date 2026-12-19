@@ -2,6 +2,18 @@ const Deployment = require("../models/Deployment");
 const Service = require("../models/Service");
 const mongoose = require("mongoose");
 
+const { z } = require("zod");
+
+const createSchema = z.object({
+  commitSha: z
+    .string()
+    .trim()
+    .min(4, "commitSha must be at least 4 characters")
+    .max(64),
+  message: z.string().trim().max(200).optional(),
+  deployedAt: z.coerce.date().optional(),
+});
+
 exports.recordDeployment = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -12,11 +24,6 @@ exports.recordDeployment = async (req, res, next) => {
     if (!service) return res.status(404).json({ message: "Service not found" });
 
     const { commitSha, message, deployedAt } = req.body;
-    if (deployedAt && isNaN(Date.parse(deployedAt))) {
-      return res
-        .status(400)
-        .json({ message: "deployedAt must be a valid date" });
-    }
 
     const deployment = await Deployment.create({
       service: id,
@@ -48,3 +55,5 @@ exports.listDeployments = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.createSchema = createSchema;
